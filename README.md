@@ -2,58 +2,70 @@
 
 # alertmatter
 
-_Alertmanager - Mattermost Webhook Receiver_
+alertmatter receives Alertmanager webhooks and posts each alert to a Mattermost channel as one compact card.
 
-![img](./samples/screenshot.png)
+## Example card
 
-## Overview
+A firing `HostOutOfDiskSpace` alert ([`samples/disk_full_firing.json`](samples/disk_full_firing.json)) renders as an orange card:
 
-This project provides a service that acts as a bridge between Alertmanager and Mattermost. It receives alerts from Prometheus' Alertmanager and forwards them to a specified Mattermost channel via webhooks. This service is ideal for teams using Mattermost for communication and needing real-time alert notifications from their monitoring systems.
+```text
+🟠 [FIRING · WARNING] HostOutOfDiskSpace — Host out of disk space
 
-## Quickstart
+Disk is almost full (< 20% left)
+Current Value: 19.10
 
-### Binary
+Dashboard · Grafana · Alertmanager · Runbook
 
-Grab the latest release from [Releases](https://github.com/mr-karan/alertmatter/releases).
-
-### Docker
-
-You can find the list of docker images [here](https://github.com/mr-karan/alertmatter/pkgs/container/alertmatter)
-
-```
-docker pull ghcr.io/mr-karan/alertmatter:latest
+Host     web-prod-01 · web              Service  checkout-api
+Disk     /var/lib/app (/dev/nvme1n1p1)   Started  2026-12-18 07:47 UTC (34m ago)
+Receiver: team_web · Fingerprint: 9a3f1c7e
 ```
 
-## Usage
-To start the service, use the following command:
+The card color follows the `severity` label: red for critical or unknown, orange for warning, blue for info, and green once the alert resolves.
+Long decimals in the description are rounded.
+The fields show the host, service, one context label (disk, cluster, database and so on) and when the alert started or how long it lasted.
+The exact JSON sent to Mattermost for every sample is in [`testdata/`](testdata).
+
+## Run
 
 ```bash
-./bin/alertmanager-mattermost.bin --addr=0.0.0.0:7777 --webhook-url=https://mattermost.corp.internal/hooks/johndoe
+docker run -p 7777:7777 ghcr.io/mr-karan/alertmatter:latest \
+  --addr=:7777 --webhook-url=https://mattermost.example.com/hooks/<id>
 ```
 
-### Parameters
-- `--addr`: The address and port on which the service will listen for incoming Alertmanager notifications.
-- `--webhook-url`: The Mattermost incoming webhook URL to which the alerts will be sent.
+Release binaries are on the [releases page](https://github.com/mr-karan/alertmatter/releases).
 
-## Alertmanager Configuration
+| Flag | Default | |
+|---|---|---|
+| `--addr` | `:8080` | Listen address |
+| `--webhook-url` | | Mattermost incoming webhook URL (required) |
+| `--verbose` | `false` | Log each outgoing Mattermost payload |
 
-Configure Alertmanager to send alerts to this service. Add a webhook receiver in your `alertmanager.yml`:
+`GET /healthz` returns `200 ok`. The server drains in-flight requests on SIGTERM.
+
+## Alertmanager
 
 ```yaml
 receivers:
-- name: 'mattermost-webhook'
-  webhook_configs:
-  - url: 'http://<your-service-address>:7777/alert?channel=<channel-name>'
+  - name: mattermost
+    webhook_configs:
+      - url: http://alertmatter:7777/alert?channel=<channel-name>
 ```
 
-Replace `<your-service-address>` with the address where your service is running and `<channel-name>` with the name of channel to post the alert to.
+The `channel` query parameter is required. A failed post to Mattermost returns 500, so Alertmanager retries it.
 
-## Example
+Try it with a sample:
 
 ```bash
-curl -X POST -H "Content-Type: application/json" -d @samples/firing.json http://localhost:7777/alert\?channel\=production-alerts
+curl -H 'Content-Type: application/json' --data-binary @samples/firing.json \
+  'http://localhost:7777/alert?channel=production-alerts'
 ```
 
-## Contributing
+## Develop
 
-Contributions to this project are welcome. Please submit issues and pull requests on the repository page.
+```bash
+make test    # go vet and go test -race
+make lint    # golangci-lint
+make build   # bin/alertmatter.bin
+go test -run TestGoldenPayloads -update   # rewrite testdata/ after an intended format change
+```

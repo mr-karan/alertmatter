@@ -1,22 +1,8 @@
-FROM ubuntu:22.04
-
-# Update and install necessary packages
-RUN apt-get update && \
-    apt-get install -y ca-certificates && \
-    apt-get clean && \
-    rm -rf /var/lib/apt/lists/*
-
-# Create a non-root user and switch to it
-RUN useradd -m alertmatter
-USER alertmatter
-
-# Set working directory
-WORKDIR /app
-
-# Copy the binary
-COPY alertmatter.bin .
-
-# Set the entrypoint
+# Not distroless: the Nomad job starts the binary through /bin/sh.
+FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
+ARG TARGETPLATFORM
+COPY $TARGETPLATFORM/alertmatter.bin /app/alertmatter.bin
+USER 65534:65534
 EXPOSE 7777
-ENTRYPOINT ["./alertmatter.bin"]
-CMD ["--addr=0.0.0.0:7777", "--webhook-url=https://mattermost.internal/webhook"]
+ENTRYPOINT ["/app/alertmatter.bin"]
+CMD ["--addr=:7777"]

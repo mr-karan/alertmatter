@@ -1,0 +1,89 @@
+{
+    "receiver": "team_web",
+    "status": "resolved",
+    "alerts": [
+        {
+            "status": "resolved",
+            "labels": {
+                "account": "prod",
+                "alertgroup": "node",
+                "alertname": "HostOutOfDiskSpace",
+                "device": "/dev/nvme1n1p1",
+                "env": "prod",
+                "fstype": "ext4",
+                "group": "web",
+                "hostname": "web-prod-01",
+                "instance": "10.0.12.45:9100",
+                "instance_az": "us-east-1a",
+                "instance_id": "i-0abc123456789def0",
+                "instance_name": "web-prod-01",
+                "instance_private_ip": "10.0.12.45",
+                "instance_state": "running",
+                "instance_type": "c6i.2xlarge",
+                "job": "ec2-web",
+                "mountpoint": "/var/lib/app",
+                "region": "us-east-1",
+                "service": "checkout-api",
+                "severity": "warning",
+                "tier": "node-exporter"
+            },
+            "annotations": {
+                "dashboard": "https://monitoring.example.com/grafana/d/node-exporter-full?var-node=web-prod-01",
+                "description": "Disk is almost full (< 20% left)\nCurrent Value: 19.102269717778",
+                "device": "/dev/nvme1n1p1",
+                "group": "web",
+                "hostname": "web-prod-01",
+                "instance_name": "web-prod-01",
+                "runbook": "https://wiki.example.com/runbooks/host-out-of-disk-space",
+                "service": "checkout-api",
+                "summary": "Host out of disk space"
+            },
+            "startsAt": "2026-12-18T07:47:00Z",
+            "endsAt": "2026-12-18T08:02:00Z",
+            "generatorURL": "https://monitoring.example.com/grafana/vmalert/alert?group_id=1001&alert_id=2002",
+            "fingerprint": "9a3f1c7e4b2d8015"
+        }
+    ],
+    "groupLabels": {
+        "alertname": "HostOutOfDiskSpace",
+        "service": "checkout-api"
+    },
+    "commonLabels": {
+        "account": "prod",
+        "alertgroup": "node",
+        "alertname": "HostOutOfDiskSpace",
+        "device": "/dev/nvme1n1p1",
+        "env": "prod",
+        "fstype": "ext4",
+        "group": "web",
+        "hostname": "web-prod-01",
+        "instance": "10.0.12.45:9100",
+        "instance_az": "us-east-1a",
+        "instance_id": "i-0abc123456789def0",
+        "instance_name": "web-prod-01",
+        "instance_private_ip": "10.0.12.45",
+        "instance_state": "running",
+        "instance_type": "c6i.2xlarge",
+        "job": "ec2-web",
+        "mountpoint": "/var/lib/app",
+        "region": "us-east-1",
+        "service": "checkout-api",
+        "severity": "warning",
+        "tier": "node-exporter"
+    },
+    "commonAnnotations": {
+        "dashboard": "https://monitoring.example.com/grafana/d/node-exporter-full?var-node=web-prod-01",
+        "description": "Disk is almost full (< 20% left)\nCurrent Value: 19.102269717778",
+        "device": "/dev/nvme1n1p1",
+        "group": "web",
+        "hostname": "web-prod-01",
+        "instance_name": "web-prod-01",
+        "runbook": "https://wiki.example.com/runbooks/host-out-of-disk-space",
+        "service": "checkout-api",
+        "summary": "Host out of disk space"
+    },
+    "externalURL": "https://monitoring.example.com/alertmanager",
+    "version": "4",
+    "groupKey": "{}/{tier=\"node-exporter\"}/{group=~\"web.*\"}:{alertname=\"HostOutOfDiskSpace\", service=\"checkout-api\"}",
+    "truncatedAlerts": 0
+}

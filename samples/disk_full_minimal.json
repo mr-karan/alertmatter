@@ -1,0 +1,47 @@
+{
+    "receiver": "team_data",
+    "status": "firing",
+    "externalURL": "http://alertmanager.example.com:9093",
+    "groupLabels": {
+        "alertname": "HostOutOfDiskSpace"
+    },
+    "commonLabels": {
+        "alertname": "HostOutOfDiskSpace",
+        "severity": "warning"
+    },
+    "commonAnnotations": {
+        "summary": "Host out of disk space"
+    },
+    "alerts": [
+        {
+            "status": "firing",
+            "labels": {
+                "alertgroup": "node",
+                "alertname": "HostOutOfDiskSpace",
+                "device": "/dev/nvme1n1",
+                "fstype": "xfs",
+                "group": "data-staging",
+                "hostname": "ip-10-0-8-21",
+                "instance": "10.0.8.21:9100",
+                "instance_az": "us-east-1b",
+                "instance_name": "reports-staging",
+                "instance_private_ip": "10.0.8.21",
+                "instance_state": "running",
+                "instance_type": "m6i.large",
+                "job": "ec2-data",
+                "mountpoint": "/data",
+                "role": "reports",
+                "service": "reports",
+                "severity": "warning",
+                "tier": "node-exporter"
+            },
+            "annotations": {
+                "description": "Disk is almost full (< 10% left)\nCurrent Value: 7.512345678",
+                "summary": "Host out of disk space"
+            },
+            "startsAt": "2026-12-18T06:30:00Z",
+            "endsAt": "0001-01-01T00:00:00Z",
+            "fingerprint": "5c2e8a1f90b3d476"
+        }
+    ]
+}
